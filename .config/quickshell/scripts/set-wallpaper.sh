@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-path=$(/usr/sbin/zenity --file-selection --filename="$HOME/wallpapers/") || exit 0
+path="$(/usr/sbin/zenity --file-selection --filename='$HOME/wallpapers/')" || exit 0
 [[ -z "$path" ]] && exit 0
 
 matugen image "$path" -t scheme-content --prefer lightness --source-color-index 0 --continue-on-error

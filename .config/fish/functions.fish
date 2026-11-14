@@ -14,7 +14,7 @@ function updatePearDesktop
 end
 
 function updateNvidiaDrivers
-    nvidia-smi | string match -r "KMD Version: (?<major>\d+)\.(?<minor>\d+)\.(?<revision>\d+)" >nul
+    nvidia-smi | string match -r "KMD Version: (?<major>\d+)\.(?<minor>\d+)\.(?<revision>\d+)" > /dev/null
     echo "Updating to $major.$minor.$revision"
     set hash (nix store prefetch-file https://download.nvidia.com/XFree86/Linux-x86_64/$major.$minor.$revision/NVIDIA-Linux-x86_64-$major.$minor.$revision.run 2>&1 | grep -o 'sha256-[A-Za-z0-9+/=]*')
     echo "New hash: $hash"
@@ -28,4 +28,8 @@ function fixHyprland
     hyprctl --instance 0 eval "hl.config({ misc = {allow_session_lock_restore = true}})"
     hyprctl --instance 0 eval "hl.dispatch(hl.dsp.exec_cmd('hyprlock'))"
     hyprctl --instance 0 dispatch 'hl.dsp.dpms({action="enable"})' 
+end
+
+function executeInHyprland $argv
+    hyprctl --instance 0 eval "hl.dispatch(hl.dsp.exec_cmd($argv))"
 end

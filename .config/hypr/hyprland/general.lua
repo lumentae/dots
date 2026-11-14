@@ -23,6 +23,8 @@
 
 -- Refer to https://wiki.hypr.land/Configuring/Basics/Variables/
 hl.config({
+    xwayland = { use_nearest_neighbor = false },
+
     general = {
         gaps_in  = 4,
         gaps_out = { top = 0, left = 4, right = 4, bottom = 4 },
@@ -40,7 +42,7 @@ hl.config({
 
     decoration = {
         rounding       = 0,
-        rounding_power = 0,
+        rounding_power = 1,
 
         -- Change transparency of focused and unfocused windows
         active_opacity   = 1, --0.9,
@@ -142,6 +144,7 @@ hl.config({
     misc = {
         force_default_wallpaper = -1,    -- Set to 0 or 1 to disable the anime mascot wallpapers
         disable_hyprland_logo   = false, -- If true disables the random hyprland logo / anime girl background. :(
-        focus_on_activate       = true
+        focus_on_activate       = true,
+        middle_click_paste      = false
     },
 })

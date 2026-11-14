@@ -1,0 +1,62 @@
+Killing existing vicinae server (pid 1553)...
+[V] 2026-11-13T20:50:28 info  - Activated clipboard server "data-control"
+[V] 2026-11-13T20:50:28 info  - Applying migration "002_trigram_fts.sql"
+[V] 2026-11-13T20:50:28 info  - Killed existing extension manager instance
+[V] 2026-11-13T20:50:28 info  - Started extension manager /run/user/1000/vicinae/extension-manager.js with /nix/store/3kfmdqn711fqcc2y1qnjssancqf7b36l-nodejs-24.22.2/bin/node
+[V] 2026-11-13T20:50:28 warn  - Failed to parse news state: "file_open_failure"
+[V] 2026-11-13T20:50:28 info  - Starting clipboard server "data-control"
+[V] 2026-11-13T20:50:28 info  - Clipboard server "data-control" started successfully.
+[V] 2026-11-13T20:50:28 info  - Started "Numen" calculator backend
+[V] 2026-11-13T20:50:28 info  - [GET] QUrl("https://api.vicinae.com/v1/currencies")
+[V] 2026-11-13T20:50:28 warn  - Ignoring icon theme directory with no index.theme at /nix/store/iaddk57dmpwg3wpc9y3pbpvxmkbw22r2-vicinae-0.29.2/share/icons/hicolor/index.theme
+[V] 2026-11-13T20:50:28 warn  - Ignoring icon theme directory with no index.theme at /nix/store/d6p3051dr31v5n738mixwg8pbn87mwjd-cups-2.4.19/share/icons/hicolor/index.theme
+[V] 2026-11-13T20:50:28 warn  - Ignoring icon theme directory with no index.theme at /etc/profiles/per-user/lumentae/share/icons/hicolor/index.theme
+[V] 2026-11-13T20:50:28 warn  - Ignoring icon theme directory with no index.theme at /etc/profiles/per-user/lumentae/share/icons/icons/index.theme
+MESA-EGL: warning: pci id for fd 61: 10de:2882, driver (null)
+pci id for fd 62: 10de:2882, driver (null)
+pci id for fd 63: 10de:2882, driver (null)
+MESA-EGL: warning: egl: failed to create dri2 screen
+pci id for fd 62: 10de:2882, driver (null)
+pci id for fd 63: 10de:2882, driver (null)
+MESA-EGL: warning: egl: failed to create dri2 screen
+[V] 2026-11-13T20:50:28 info  - Vicinae server successfully started. Call "vicinae toggle" to toggle the window
+[I] 2026-11-13T20:50:28 info  - Keyboard ready: /dev/input/event1 (fd=7)
+[I] 2026-11-13T20:50:28 info  - Keyboard ready: /dev/input/event5 (fd=8)
+[I] 2026-11-13T20:50:28 info  - Keyboard ready: /dev/input/event6 (fd=9)
+[I] 2026-11-13T20:50:28 info  - Keyboard ready: /dev/input/event7 (fd=10)
+[I] 2026-11-13T20:50:28 info  - Pointer ready: /dev/input/event0 (fd=11)
+[I] 2026-11-13T20:50:28 info  - Pointer ready: /dev/input/event10 (fd=12)
+[I] 2026-11-13T20:50:28 info  - CREATE ev: /dev/input/event25
+[V] 2026-11-13T20:50:28 warn  - Failed to register with host portal QDBusError("org.freedesktop.DBus.Error.NameHasNoOwner", "Could not activate remote peer 'org.freedesktop.portal.Desktop': startup job failed")
+[F] 2026-11-13T20:50:28 info  - Watching  84  directories
+[V] 2026-11-13T20:50:28 warn  - virtual void QtWaylandClient::QWaylandTextInputv3::disableSurface(wl_surface*) Trying to disable 0x62be1f1ff0f0 but 0x0 is focused
+[V] 2026-11-13T20:50:29 warn  - virtual void QtWaylandClient::QWaylandTextInputv3::disableSurface(wl_surface*) Trying to disable 0x62be1f1ff0f0 but 0x0 is focused
+[V] 2026-11-13T20:50:31 info  - No StatusNotifierWatcher on the session bus, acting as tray host
+[V] 2026-11-13T20:50:41 warn  - virtual void QtWaylandClient::QWaylandTextInputv3::enableSurface(wl_surface*) Trying to enable 0x62be1f145900 but 0x62be1f145900 has focus
+[V] 2026-11-13T20:50:42 info  - App started with command line "chatgpt"
+[V] 2026-11-13T20:51:11 info  - Received new clipboard selection with 5 offers (password= false )
+[V] 2026-11-13T20:51:11 info  - "text/_moz_htmlcontext" (size="7.04 KB")
+[V] 2026-11-13T20:51:11 info  - "text/_moz_htmlinfo" (size="6 bytes")
+[V] 2026-11-13T20:51:11 info  - "text/html" (size="73 bytes")
+[V] 2026-11-13T20:51:11 info  - "text/plain;charset=utf-8" (size="6 bytes")
+[V] 2026-11-13T20:51:11 info  - "text/x-moz-url-priv" (size="144 bytes")
+[V] 2026-11-13T20:56:24 info  - Received new clipboard selection with 2 offers (password= false )
+[V] 2026-11-13T20:56:24 info  - "application/glfw+clipboard-6096" (size="0 bytes")
+[V] 2026-11-13T20:56:24 info  - "text/plain;charset=utf-8" (size="1 bytes")
+[V] 2026-11-13T20:56:24 info  - Received new clipboard selection with 2 offers (password= false )
+[V] 2026-11-13T20:56:24 info  - "application/glfw+clipboard-6096" (size="0 bytes")
+[V] 2026-11-13T20:56:24 info  - "text/plain;charset=utf-8" (size="1 bytes")
+[V] 2026-11-13T20:56:24 info  - A similar clipboard selection is already indexed: moving it on top of the history
+[V] 2026-11-13T20:56:25 info  - Received new clipboard selection with 2 offers (password= false )
+[V] 2026-11-13T20:56:25 info  - "application/glfw+clipboard-6096" (size="0 bytes")
+[V] 2026-11-13T20:56:25 info  - "text/plain;charset=utf-8" (size="1 bytes")
+[V] 2026-11-13T20:56:25 info  - A similar clipboard selection is already indexed: moving it on top of the history
+[V] 2026-11-13T20:56:25 info  - Received new clipboard selection with 2 offers (password= false )
+[V] 2026-11-13T20:56:25 info  - "application/glfw+clipboard-6096" (size="0 bytes")
+[V] 2026-11-13T20:56:25 info  - "text/plain;charset=utf-8" (size="1 bytes")
+[V] 2026-11-13T20:56:25 info  - A similar clipboard selection is already indexed: moving it on top of the history
+[V] 2026-11-13T20:58:36 info  - Received new clipboard selection with 2 offers (password= false )
+[V] 2026-11-13T20:58:36 info  - "application/glfw+clipboard-6096" (size="0 bytes")
+[V] 2026-11-13T20:58:36 info  - "text/plain;charset=utf-8" (size="1 bytes")
+[V] 2026-11-13T20:58:36 info  - A similar clipboard selection is already indexed: moving it on top of the history
+[V] 2026-11-13T20:58:36 error - Extension manager crashed. Extensions will not work "Process crashed"

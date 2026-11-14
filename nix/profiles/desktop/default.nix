@@ -30,11 +30,11 @@
     ntfs3g
   ];
 
-  fileSystems."/mnt/windows" = {
-    device = "/dev/disk/by-uuid/E54411BEDC8DB6BE";
-    fsType = "ntfs-3g";
-    options = [ "uid=1000" "gid=1000" "rw" "umask=022" "nofail" ];
-  };
+  #fileSystems."/mnt/windows" = {
+    #device = "/dev/disk/by-uuid/E54411BEDC8DB6BE";
+    #fsType = "ntfs-3g";
+    #options = [ "uid=1000" "gid=1000" "rw" "umask=022" "nofail" ];
+  #};
 
   fileSystems."/mnt/server/root" = {
     device = "//192.168.2.2/root";
@@ -53,17 +53,21 @@
   };
 
   home-manager.users.lumentae = {
+    dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
+    gtk = {
+      enable = true;
+      theme = {
+        name = "Adwaita-dark";
+        package = pkgs.gnome-themes-extra;
+      };
+    };
+
+    xdg.configFile."kdeglobals".source = "${pkgs.kdePackages.breeze}/share/color-schemes/BreezeDark.colors";
+
     home.packages = with pkgs; [
-      code-cursor
-      easyeffects
-      kdePackages.gwenview
-      iperf
-      jellyfin-rpc
       jetbrains.clion
       jetbrains.idea
       mangohud
-      quickshell
-      vlc
     ];
   };
 }

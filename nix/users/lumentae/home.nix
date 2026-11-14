@@ -10,6 +10,7 @@
 
   imports = [
     inputs.zen-browser.homeModules.twilight
+    inputs.spicetify-nix.homeManagerModules.default
   ];
 
   programs.zen-browser = {
@@ -32,6 +33,19 @@
     };
   };
 
+  programs.spicetify =
+    let
+      spicePkgs = inputs.spicetify-nix.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+    in
+    {
+      enable = true;
+      enabledExtensions = with spicePkgs.extensions; [
+        hidePodcasts
+        shuffle
+        spicy-lyrics
+      ];
+    };
+
   xdg.portal = {
     enable = true;
     extraPortals = with pkgs; [
@@ -50,11 +64,21 @@
   home.packages = with pkgs; [
     bibata-cursors
     cascadia-code
+    (code-cursor.override {
+      commandLineArgs = "--ozone-platform=wayland --disable-features=WaylandFractionalScaleV1 --classic";
+    })
+    chatgpt
     cliphist
     eza
+    easyeffects
+    equicord
+    discord
     fastfetch
     hyprpicker
     hyprshot
+    hyprlock
+    kitty
+    iperf
     libnotify
     mako
     neovim
@@ -66,9 +90,15 @@
     wayland
     wayland-utils
     wl-clipboard
+    vicinae
+    vlc
+    quickshell
     zip
     material-symbols
     quickshell
+    zenity
+    kdePackages.gwenview
+    python3
   ];
 
   fonts.fontconfig.enable = true;

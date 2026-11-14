@@ -8,7 +8,7 @@ hl.config({
 
         follow_mouse = 1,
 
-        sensitivity = -.85,
+        sensitivity = -.925,
         accel_profile = "flat",
 
         touchpad = {
