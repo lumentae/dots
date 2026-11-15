@@ -6,6 +6,7 @@
     "nvidia.NVreg_PreserveVideoMemoryAllocations=1"
     "nvidia_drm.modeset=1"
   ];
+  boot.kernelModules = [ "ntsync" ];
 
   services.xserver.videoDrivers = [ "nvidia" ];
 
@@ -15,7 +16,7 @@
     powerManagement.finegrained = false;
     open = true;
     nvidiaSettings = true;
-    package = config.boot.kernelPackages.nvidiaPackages.stable;
+    package = config.boot.kernelPackages.nvidiaPackages.latest;
   };
 
   programs.steam = {
