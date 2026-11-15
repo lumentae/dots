@@ -100,6 +100,7 @@
     kdePackages.gwenview
     python3
     awww
+    matugen
   ];
 
   fonts.fontconfig.enable = true;
