@@ -9,6 +9,10 @@ output_path = '~/.local/state/quickshell/user/generated/colors.json'
 input_path = '~/.config/matugen/templates/hyprland/colors.lua'
 output_path = '~/.config/hypr/hyprland/colors.lua'
 
+[templates.hyprlock]
+input_path = '~/.config/matugen/templates/hyprland/hyprlock-colors.conf'
+output_path = '~/.config/hypr/hyprlock-colors.conf'
+
 [templates.kitty]
 input_path = '~/.config/matugen/templates/kitty/kitty-colors.conf'
 output_path = '~/.config/kitty/themes/Matugen.conf'

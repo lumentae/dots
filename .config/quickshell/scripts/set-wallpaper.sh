@@ -8,8 +8,9 @@ else
     curl -fsSL -o "$path" "$URL"
 fi
 
+awww img "$path" --transition-type center --transition-fps 180 --transition-step 255 --transition-duration 1
+sleep .35
 matugen image "$path" -t scheme-content --prefer lightness --source-color-index 0 --continue-on-error
 
-awww img "$path" --transition-type center --transition-fps 180 --transition-step 255 --transition-duration 1
 unlink ~/.config/hypr/wallpaper
 cp "$path" ~/.config/hypr/wallpaper
