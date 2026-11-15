@@ -18,12 +18,24 @@ FloatingWindow {
             color: "#fff"
         }
         Button {
+            text: "Set Wallpaper"
             onClicked: wallpaper_process.running = true
+        }
+        Button {
+            text: "Set Spotlight Wallpaper"
+            onClicked: spotlight_process.running = true
         }
     }
 
     Process {
         id: wallpaper_process
-        command: ["/home/lumentae/.config/quickshell/scripts/set-wallpaper.sh"]
+        command: ["bash", "/home/lumentae/.config/quickshell/scripts/set-wallpaper.sh"]
+        running: false
+    }
+
+    Process {
+        id: spotlight_process
+        command: ["bash", "/home/lumentae/.config/quickshell/scripts/spotlight-wallpaper.sh"]
+        running: false
     }
 }
