@@ -1,5 +1,5 @@
 hl.on("hyprland.start", function ()
-  hl.exec_cmd("hyprpaper &")
+  hl.exec_cmd("awww-daemon")
   hl.exec_cmd("test ! -x /run/current-system/sw/libexec/polkit-kde-authentication-agent-1 || /run/current-system/sw/libexec/polkit-kde-authentication-agent-1")
   hl.exec_cmd("qs &")
   hl.exec_cmd("vicinae server")

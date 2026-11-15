@@ -99,6 +99,7 @@
     zenity
     kdePackages.gwenview
     python3
+    awww
   ];
 
   fonts.fontconfig.enable = true;
