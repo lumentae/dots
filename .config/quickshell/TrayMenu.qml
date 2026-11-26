@@ -17,13 +17,23 @@ PopupWindow {
     property bool shown: false
 
     function open() {
+        if (Resources.openTrayMenu && Resources.openTrayMenu !== popup)
+            Resources.openTrayMenu.close();
+        Resources.openTrayMenu = popup;
         stack = [];
         shown = true;
         visible = true;
+        // Grab only once the popup surface exists, or Hyprland ignores it
+        Qt.callLater(() => grab.active = true);
     }
 
     function close() {
+        if (!shown)
+            return;
         shown = false;
+        grab.active = false;
+        if (Resources.openTrayMenu === popup)
+            Resources.openTrayMenu = null;
         closeTimer.restart();
     }
 
@@ -44,8 +54,9 @@ PopupWindow {
         onTriggered: popup.visible = false
     }
 
+    // Any click outside the menu clears the grab and closes it
     HyprlandFocusGrab {
-        active: popup.visible
+        id: grab
         windows: [popup]
         onCleared: popup.close()
     }

@@ -41,7 +41,6 @@ RowLayout {
                 anchors.centerIn: parent
                 implicitSize: 16
                 source: entry.modelData.icon
-                asynchronous: true
                 scale: mouse.pressed ? 0.85 : 1
                 Behavior on scale { NumberAnimation { duration: 160; easing.type: Easing.OutBack } }
             }

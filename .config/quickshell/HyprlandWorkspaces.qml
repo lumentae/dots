@@ -38,7 +38,7 @@ BarIsland {
 
     // Exact desktop entry first (heuristicLookup skips NoDisplay entries such
     // as org.kde.ksecretd), then the fuzzy match, then names from the app id
-    function iconFor(appId) {
+    function iconNameFor(appId) {
         const candidates = [
             DesktopEntries.byId(appId)?.icon,
             DesktopEntries.heuristicLookup(appId)?.icon,
@@ -48,9 +48,24 @@ BarIsland {
         ];
         for (const name of candidates) {
             if (name && (name.startsWith("/") || Quickshell.hasThemeIcon(name)))
-                return Quickshell.iconPath(name);
+                return name;
         }
-        return Quickshell.iconPath("application-x-executable");
+        return "";
+    }
+
+    function iconFor(appId) {
+        return Quickshell.iconPath(iconNameFor(appId) || "application-x-executable");
+    }
+
+    // Turn an app color into a light pill tone that reads on the dark bar
+    function pillColor(c) {
+        const grey = c.hslSaturation < 0.12;
+        return Qt.hsla(Math.max(c.hslHue, 0), grey ? 0.06 : Math.min(Math.max(c.hslSaturation, 0.4), 0.75), 0.76, 1);
+    }
+
+    // Dark text in the same hue for on top of pillColor()
+    function pillTextColor(c) {
+        return Qt.hsla(Math.max(c.hslHue, 0), Math.min(c.hslSaturation, 0.5), 0.14, 1);
     }
 
     WheelHandler {
@@ -79,6 +94,15 @@ BarIsland {
             readonly property bool expanded: active || occupied
             readonly property int extra: apps.length - Math.min(apps.length, root.maxIcons)
 
+            // Blend of the accent colors of every app on this workspace
+            readonly property var appColor: {
+                IconColors.version;
+                DesktopEntries.applications.values;
+                return IconColors.blend(apps.map(a => IconColors.accentOf(root.iconNameFor(a))));
+            }
+            readonly property color activeColor: appColor !== undefined ? root.pillColor(appColor) : Theme.primary
+            readonly property color activeTextColor: appColor !== undefined ? root.pillTextColor(appColor) : Theme.fgPrimary
+
             implicitHeight: root.chipHeight
             implicitWidth: expanded
                 ? Math.max(root.chipHeight, chipContent.implicitWidth + (active ? 20 : 12))
@@ -95,7 +119,7 @@ BarIsland {
                 height: cell.expanded ? root.chipHeight : width
                 radius: height / 2
                 color: cell.urgent ? Theme.error
-                     : cell.active ? Theme.primary
+                     : cell.active ? cell.activeColor
                      : cell.expanded ? (cell.hovered ? Theme.surfaceHigh : "transparent")
                      : Theme.alpha(Theme.fgMuted, cell.hovered ? 0.8 : 0.4)
 
@@ -112,7 +136,8 @@ BarIsland {
                     Text {
                         visible: cell.active
                         text: cell.wsId
-                        color: Theme.fgPrimary
+                        color: cell.activeTextColor
+                        Behavior on color { ColorAnimation { duration: 200 } }
                         font.family: Theme.fontFamily
                         font.pixelSize: 13
                         font.weight: Font.Bold
@@ -124,8 +149,12 @@ BarIsland {
                         IconImage {
                             required property string modelData
                             implicitSize: 16
-                            source: root.iconFor(modelData)
-                            asynchronous: true
+                            // Desktop entries load after startup; touching the list
+                            // makes this re-resolve once they're in (or change)
+                            source: {
+                                DesktopEntries.applications.values;
+                                return root.iconFor(modelData);
+                            }
                             opacity: cell.active || cell.hovered ? 1 : 0.75
                             Behavior on opacity { NumberAnimation { duration: 150 } }
                         }
@@ -134,7 +163,7 @@ BarIsland {
                     Text {
                         visible: cell.extra > 0
                         text: "+" + cell.extra
-                        color: cell.active ? Theme.fgPrimary : Theme.fgMuted
+                        color: cell.active ? cell.activeTextColor : Theme.fgMuted
                         font.family: Theme.fontFamily
                         font.pixelSize: 11
                         font.weight: Font.DemiBold
