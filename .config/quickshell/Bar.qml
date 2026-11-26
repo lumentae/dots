@@ -1,36 +1,179 @@
-// Bar.qml
+// Bar.qml: top bar that hides itself. Push the cursor against the top edge
+// of a screen to reveal it; it slides away again shortly after the cursor
+// leaves (but stays while a tray menu is open).
+//
+//   qs ipc call bar toggle   pin / unpin the bar (also pin, unpin)
 import QtQuick
 import QtQuick.Layouts
 import Quickshell
-import Quickshell.Services.Pipewire
-import Quickshell.Widgets
+import Quickshell.Io
+import Quickshell.Wayland
+import Quickshell.Hyprland
 
 Scope {
     id: root
+
+    property bool pinned: false
+
+    IpcHandler {
+        target: "bar"
+
+        function toggle(): void { root.pinned = !root.pinned; }
+        function pin(): void { root.pinned = true; }
+        function unpin(): void { root.pinned = false; }
+    }
 
     Variants {
         model: Quickshell.screens
 
         PanelWindow {
-            required property var modelData
-            screen: modelData
+            id: bar
 
+            required property var modelData
+            readonly property HyprlandMonitor hyprMonitor: Hyprland.monitorFor(modelData)
+            readonly property int gap: 6
+            readonly property bool revealed: root.pinned
+                || hover.hovered
+                || hideDelay.running
+                || peek.running
+                || tray.openMenus > 0
+
+            screen: modelData
             anchors {
                 top: true
                 left: true
                 right: true
             }
 
-            implicitHeight: Resources.barHeight
-            color: "#00000000"
+            // Float over windows instead of reserving space for the bar
+            exclusionMode: ExclusionMode.Ignore
+            WlrLayershell.namespace: "quickshell:bar"
+            WlrLayershell.layer: WlrLayer.Top
 
-            Volume {}
-            HyprlandWorkspaces {}
-            // Media {}  // replaced by Dynamic Glacier island
-            Pill {
-                text: Clock.time;
-                color: "white";
-                position: posRight;
+            implicitHeight: Resources.barHeight + gap * 2
+            color: "transparent"
+
+            // While hidden only a thin strip at the top edge takes input, so the
+            // windows below stay clickable
+            mask: Region {
+                item: bar.revealed ? hitArea : edgeStrip
+            }
+
+            // Show the bar briefly when this monitor switches workspace
+            Connections {
+                target: bar.hyprMonitor
+                function onActiveWorkspaceChanged() { peek.restart(); }
+            }
+
+            Timer {
+                id: peek
+                interval: 1200
+            }
+
+            Timer {
+                id: hideDelay
+                interval: 450
+            }
+
+            Item {
+                id: hitArea
+                anchors.fill: parent
+
+                HoverHandler {
+                    id: hover
+                    onHoveredChanged: if (!hovered) hideDelay.restart()
+                }
+
+                Item {
+                    id: edgeStrip
+                    anchors {
+                        top: parent.top
+                        left: parent.left
+                        right: parent.right
+                    }
+                    height: 2
+                }
+
+                Item {
+                    id: content
+                    anchors {
+                        left: parent.left
+                        right: parent.right
+                        leftMargin: bar.gap
+                        rightMargin: bar.gap
+                    }
+                    height: Resources.barHeight
+                    y: bar.revealed ? bar.gap : -height - bar.gap
+                    opacity: bar.revealed ? 1 : 0
+                    visible: opacity > 0
+
+                    Behavior on y {
+                        NumberAnimation { duration: 280; easing.type: Easing.OutCubic }
+                    }
+                    Behavior on opacity {
+                        NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
+                    }
+
+                    HyprlandWorkspaces {
+                        anchors.left: parent.left
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+
+                    // Media {}  // replaced by Dynamic Glacier island
+
+                    RowLayout {
+                        anchors.right: parent.right
+                        anchors.verticalCenter: parent.verticalCenter
+                        spacing: 8
+
+                        BarIsland {
+                            visible: tray.hasItems
+                            padding: 4
+                            Tray { id: tray }
+                        }
+
+                        BarIsland {
+                            padding: 14
+                            spacing: 10
+
+                            Text {
+                                text: Qt.formatDateTime(Clock.now, "ddd d MMM")
+                                color: Theme.fgMuted
+                                font.family: Theme.fontFamily
+                                font.pixelSize: 12
+                                font.weight: Font.Medium
+                            }
+
+                            Rectangle {
+                                implicitWidth: 4
+                                implicitHeight: 4
+                                radius: 2
+                                color: Theme.primary
+                            }
+
+                            Row {
+                                spacing: 1
+
+                                FixedDigits {
+                                    id: hm
+                                    text: Qt.formatDateTime(Clock.now, "HH:mm")
+                                    color: Theme.fg
+                                    pixelSize: 14
+                                    weight: Font.Bold
+                                }
+
+                                FixedDigits {
+                                    text: Qt.formatDateTime(Clock.now, ":ss")
+                                    color: Theme.fgMuted
+                                    pixelSize: 11
+                                    weight: Font.Medium
+                                    // Sit the seconds on the same baseline as HH:mm
+                                    y: hm.height - height - 1
+                                }
+                            }
+                        }
+                    }
+                }
             }
         }
     }

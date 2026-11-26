@@ -1,87 +1,142 @@
-// HyprlandWorkspaces.qml
+// HyprlandWorkspaces.qml: Material Expressive workspace switcher for the
+// monitor this bar is on.
+//   active workspace       primary pill with its number and app icons
+//   workspace with windows its app icons, on a tonal pill when hovered
+//   empty workspace        small dot
 import QtQuick
-import QtQuick.Controls
+import QtQuick.Layouts
 import Quickshell
-import Quickshell.Wayland
 import Quickshell.Hyprland
 import Quickshell.Widgets
 
-Item {
+BarIsland {
     id: root
+
     readonly property HyprlandMonitor monitor: Hyprland.monitorFor(root.QsWindow?.window?.screen)
-    readonly property int effectiveActiveWorkspaceId: monitor?.activeWorkspace?.id ?? 1
-    property int horizontalPadding: 1
-    property int verticalPadding: 3
-    property int workspaceGroup: Math.ceil(effectiveActiveWorkspaceId / 10) - 1
+    readonly property int activeId: monitor?.activeWorkspace?.id ?? 1
+    readonly property int group: Math.ceil(activeId / 10) - 1
+    readonly property int maxIcons: 3
+    readonly property int chipHeight: Resources.barHeight - 8
 
-    implicitWidth: workspaceRow.implicitWidth + (horizontalPadding * 2)
-    implicitHeight: workspaceRow.implicitHeight + (verticalPadding * 2)
-    width: implicitWidth
-    height: implicitHeight
+    padding: 4
+    spacing: 2
 
-    anchors.verticalCenter: parent.verticalCenter
-    anchors.left: parent.left
-    anchors.leftMargin: 4
+    function workspace(id) {
+        return Hyprland.workspaces.values.find(w => w.id === id) ?? null;
+    }
 
-    Rectangle {
-        anchors.fill: parent
-        radius: height / 2
-        color: "#00000000"
-        z: 0
-        WheelHandler {
-            onWheel: (event) => {
-                if (event.angleDelta.y < 0)
-                    Hyprland.dispatch(`hl.dsp.focus({ workspace = "r+1" })`)
-                else if (event.angleDelta.y > 0)
-                    Hyprland.dispatch(`hl.dsp.focus({ workspace = "r-1" })`)
-            }
-            acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+    // Unique app ids of the windows on a workspace, in order
+    function appIds(ws) {
+        const ids = [];
+        for (const t of ws?.toplevels?.values ?? []) {
+            const id = t.wayland?.appId || t.lastIpcObject?.class || "";
+            if (id !== "" && !ids.includes(id))
+                ids.push(id);
+        }
+        return ids;
+    }
+
+    function iconFor(appId) {
+        const entry = DesktopEntries.heuristicLookup(appId);
+        return Quickshell.iconPath(entry?.icon || appId.toLowerCase(), "application-x-executable");
+    }
+
+    WheelHandler {
+        acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad
+        onWheel: event => {
+            if (event.angleDelta.y < 0)
+                Hyprland.dispatch(`hl.dsp.focus({ workspace = "r+1" })`);
+            else if (event.angleDelta.y > 0)
+                Hyprland.dispatch(`hl.dsp.focus({ workspace = "r-1" })`);
         }
     }
 
-    Row {
-        id: workspaceRow
-        anchors.centerIn: parent
-        spacing: 4
-        z: 1
+    Repeater {
+        model: 10
 
-        Repeater {
-            model: 10
-            Button {
-                id: workspaceButton
-                property var realIndex: (model.index + 1 + 10 * root.workspaceGroup)
-                property bool isSelected: (root.effectiveActiveWorkspaceId === realIndex)
-                width: isSelected ? (Resources.barHeight + 4) : (Resources.barHeight - 8)
-                height: Resources.barHeight - 8
-                background: Rectangle {
-                    color: workspaceButton.isSelected ? "#ffffff" : "#77000000"
-                    radius: width / 4
-                    Behavior on color {
-                        ColorAnimation {
-                            duration: 200
-                            easing.type: Easing.OutCubic
-                        }
-                    }
-                }
-                Text {
+        Item {
+            id: cell
+            required property int index
+            readonly property int wsId: index + 1 + 10 * root.group
+            readonly property var ws: root.workspace(wsId)
+            readonly property var apps: root.appIds(ws)
+            readonly property bool active: root.activeId === wsId
+            readonly property bool occupied: apps.length > 0
+            readonly property bool urgent: ws?.urgent ?? false
+            readonly property bool hovered: hover.hovered
+            readonly property bool expanded: active || occupied
+            readonly property int extra: apps.length - Math.min(apps.length, root.maxIcons)
+
+            implicitHeight: root.chipHeight
+            implicitWidth: expanded
+                ? Math.max(root.chipHeight, chipContent.implicitWidth + (active ? 20 : 12))
+                : root.chipHeight - 6
+
+            Behavior on implicitWidth {
+                SpringAnimation { spring: 4.5; damping: 0.38; epsilon: 0.25 }
+            }
+
+            Rectangle {
+                id: chip
+                anchors.centerIn: parent
+                width: cell.expanded ? parent.width : (cell.hovered ? 10 : 6)
+                height: cell.expanded ? root.chipHeight : width
+                radius: height / 2
+                color: cell.urgent ? Theme.error
+                     : cell.active ? Theme.primary
+                     : cell.expanded ? (cell.hovered ? Theme.surfaceHigh : "transparent")
+                     : Theme.alpha(Theme.fgMuted, cell.hovered ? 0.8 : 0.4)
+
+                Behavior on color { ColorAnimation { duration: 200; easing.type: Easing.OutCubic } }
+                Behavior on width { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+                Behavior on height { NumberAnimation { duration: 180; easing.type: Easing.OutCubic } }
+
+                RowLayout {
+                    id: chipContent
                     anchors.centerIn: parent
-                    text: workspaceButton.realIndex
-                    color: workspaceButton.isSelected ? "#000000" : "#ffffff"
-                    Behavior on color {
-                        ColorAnimation {
-                            duration: 180
-                            easing.type: Easing.OutCubic
+                    spacing: 5
+                    visible: cell.expanded
+
+                    Text {
+                        visible: cell.active
+                        text: cell.wsId
+                        color: Theme.fgPrimary
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 13
+                        font.weight: Font.Bold
+                    }
+
+                    Repeater {
+                        model: cell.apps.slice(0, root.maxIcons)
+
+                        IconImage {
+                            required property string modelData
+                            implicitSize: 16
+                            source: root.iconFor(modelData)
+                            asynchronous: true
+                            opacity: cell.active || cell.hovered ? 1 : 0.75
+                            Behavior on opacity { NumberAnimation { duration: 150 } }
                         }
                     }
-                }
-                onClicked: Hyprland.dispatch(`hl.dsp.focus({ workspace = ${workspaceButton.realIndex} })`)
-                Behavior on width {
-                    NumberAnimation {
-                        duration: 500
-                        easing.type: Easing.OutBack
-                        easing.overshoot: 1.4
+
+                    Text {
+                        visible: cell.extra > 0
+                        text: "+" + cell.extra
+                        color: cell.active ? Theme.fgPrimary : Theme.fgMuted
+                        font.family: Theme.fontFamily
+                        font.pixelSize: 11
+                        font.weight: Font.DemiBold
                     }
                 }
+            }
+
+            HoverHandler {
+                id: hover
+                cursorShape: Qt.PointingHandCursor
+            }
+
+            TapHandler {
+                onTapped: Hyprland.dispatch(`hl.dsp.focus({ workspace = ${cell.wsId} })`)
             }
         }
     }

@@ -13,6 +13,8 @@ Singleton {
         Qt.formatDateTime(clock.date, "dddd dd.MM.yyyy HH:mm:ss")
     }
 
+    readonly property date now: clock.date
+
     SystemClock {
         id: clock
         precision: SystemClock.Seconds
