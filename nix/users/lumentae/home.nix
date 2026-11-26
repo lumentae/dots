@@ -72,6 +72,7 @@
     (code-cursor.override { commandLineArgs = "--ozone-platform=wayland --disable-features=WaylandFractionalScaleV1 --classic"; })
     claude-code
     (callPackage ../../pkgs/claude-desktop/package.nix { })
+    (callPackage ../../pkgs/sf-pro/package.nix { })
     cliphist
     eza
     easyeffects
