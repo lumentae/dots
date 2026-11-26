@@ -44,6 +44,15 @@ hl.layer_rule({
     blur = true
 })]]
 
+-- Frosted glass behind the auto-hiding top bar's islands
+hl.layer_rule({
+    match = {
+        namespace = "^quickshell:bar$",
+    },
+    blur = true,
+    ignore_alpha = 0.2
+})
+
 hl.window_rule({
     match = {
         initial_title = "negative:Steam",
