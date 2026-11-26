@@ -36,9 +36,21 @@ BarIsland {
         return ids;
     }
 
+    // Exact desktop entry first (heuristicLookup skips NoDisplay entries such
+    // as org.kde.ksecretd), then the fuzzy match, then names from the app id
     function iconFor(appId) {
-        const entry = DesktopEntries.heuristicLookup(appId);
-        return Quickshell.iconPath(entry?.icon || appId.toLowerCase(), "application-x-executable");
+        const candidates = [
+            DesktopEntries.byId(appId)?.icon,
+            DesktopEntries.heuristicLookup(appId)?.icon,
+            appId,
+            appId.toLowerCase(),
+            appId.split(".").pop().toLowerCase(),
+        ];
+        for (const name of candidates) {
+            if (name && (name.startsWith("/") || Quickshell.hasThemeIcon(name)))
+                return Quickshell.iconPath(name);
+        }
+        return Quickshell.iconPath("application-x-executable");
     }
 
     WheelHandler {
