@@ -82,6 +82,17 @@ Scope {
                 id: hitArea
                 anchors.fill: parent
 
+                // A press on the bar outside the tray closes an open tray menu
+                // (tray icons and workspace chips handle their own clicks)
+                MouseArea {
+                    anchors.fill: parent
+                    acceptedButtons: Qt.AllButtons
+                    onPressed: mouse => {
+                        Resources.openTrayMenu?.close();
+                        mouse.accepted = false;
+                    }
+                }
+
                 HoverHandler {
                     id: hover
                     onHoveredChanged: if (!hovered) hideDelay.restart()

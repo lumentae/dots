@@ -177,7 +177,10 @@ BarIsland {
             }
 
             TapHandler {
-                onTapped: Hyprland.dispatch(`hl.dsp.focus({ workspace = ${cell.wsId} })`)
+                onTapped: {
+                    Resources.openTrayMenu?.close();
+                    Hyprland.dispatch(`hl.dsp.focus({ workspace = ${cell.wsId} })`);
+                }
             }
         }
     }

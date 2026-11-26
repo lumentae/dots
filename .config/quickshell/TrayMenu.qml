@@ -23,14 +23,16 @@ PopupWindow {
         stack = [];
         shown = true;
         visible = true;
-        // Grab only once the popup surface exists, or Hyprland ignores it
-        Qt.callLater(() => grab.active = true);
+        // Grab only once the popup is mapped and any previous menu's grab is
+        // gone; activating in the same instant gets it cleared straight away
+        grabDelay.restart();
     }
 
     function close() {
         if (!shown)
             return;
         shown = false;
+        grabDelay.stop();
         grab.active = false;
         if (Resources.openTrayMenu === popup)
             Resources.openTrayMenu = null;
@@ -47,6 +49,12 @@ PopupWindow {
     color: "transparent"
     visible: false
 
+    Timer {
+        id: grabDelay
+        interval: 60
+        onTriggered: if (popup.shown) grab.active = true
+    }
+
     // Let the closing animation finish before unmapping
     Timer {
         id: closeTimer
@@ -54,10 +62,13 @@ PopupWindow {
         onTriggered: popup.visible = false
     }
 
-    // Any click outside the menu clears the grab and closes it
+    // Any click outside the menu and the bar clears the grab and closes it.
+    // The bar is included so a click on another tray icon reaches it (and
+    // switches menus) instead of only clearing the grab; clicks elsewhere on
+    // the bar close the menu via Bar.qml.
     HyprlandFocusGrab {
         id: grab
-        windows: [popup]
+        windows: [popup, popup.anchorItem.QsWindow.window]
         onCleared: popup.close()
     }
 
