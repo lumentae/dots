@@ -23,6 +23,7 @@ let
     kitemmodels
     kquickcharts
     layer-shell-qt
+    kleopatra
   ];
   qmlPath = lib.makeSearchPathOutput "lib" "lib/qt-6/qml" qmlPackages;
 in
