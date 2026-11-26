@@ -1,6 +1,6 @@
 // Bar.qml: top bar that hides itself. Push the cursor against the top edge
 // of a screen to reveal it; it slides away again shortly after the cursor
-// leaves (but stays while a tray menu is open).
+// leaves (but stays while a tray menu is open, and on empty workspaces).
 //
 //   qs ipc call bar toggle   pin / unpin the bar (also pin, unpin)
 import QtQuick
@@ -32,7 +32,10 @@ Scope {
             required property var modelData
             readonly property HyprlandMonitor hyprMonitor: Hyprland.monitorFor(modelData)
             readonly property int gap: 6
+            // Stay open on an empty workspace, where there's nothing to cover
+            readonly property bool workspaceEmpty: (hyprMonitor?.activeWorkspace?.toplevels?.values?.length ?? 0) === 0
             readonly property bool revealed: root.pinned
+                || workspaceEmpty
                 || hover.hovered
                 || hideDelay.running
                 || peek.running
