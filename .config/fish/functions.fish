@@ -19,6 +19,10 @@ function fixHyprland
     hyprctl --instance 0 dispatch 'hl.dsp.dpms({action="enable"})' 
 end
 
-function executeInHyprland $argv
-    hyprctl --instance 0 eval "hl.dispatch(hl.dsp.exec_cmd($argv))"
+function executeInHyprland --description 'Run a command through Hyprland exec_cmd'
+    set -l cmd (string join ' ' -- $argv)
+    # escape for a Lua double-quoted string
+    set cmd (string replace -a '\\' '\\\\' -- $cmd)
+    set cmd (string replace -a '"' '\\"' -- $cmd)
+    hyprctl --instance 0 eval "hl.dispatch(hl.dsp.exec_cmd(\"$cmd\"))"
 end

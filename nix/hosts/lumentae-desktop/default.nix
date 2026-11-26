@@ -3,6 +3,7 @@
 {
   imports = [
     ./configuration.nix
+    ./autologin.nix
     ../../modules/shared
     ../../modules/services
     ../../profiles/desktop

@@ -1,6 +1,10 @@
-{ config, pkgs, ... }:
+{ config, pkgs, inputs, ... }:
 
 {
+  imports = [
+    inputs.nix-flatpak.nixosModules.nix-flatpak
+  ];
+
   nix.settings = {
     download-buffer-size = 524288000;
     experimental-features = [ "nix-command" "flakes" ];
@@ -63,7 +67,28 @@
 
   programs.fish.enable = true;
   programs.hyprland.enable = true;
-  programs.appimage.enable = true;
+  programs.appimage =
+    let
+      appimage-run = pkgs.appimage-run.override {
+        extraPkgs = pkgs: [
+          pkgs.zstd
+          pkgs.libffi
+          pkgs.pipewire
+          pkgs.pipewire.jack
+        ];
+      };
+    in
+    {
+      enable = true;
+      package = pkgs.runCommand "appimage-run-wrapped" {
+        nativeBuildInputs = [ pkgs.makeWrapper ];
+        meta = appimage-run.meta // { mainProgram = "appimage-run"; };
+      } ''
+        mkdir -p $out/bin
+        makeWrapper ${appimage-run}/bin/appimage-run $out/bin/appimage-run \
+          --set QT_STYLE_OVERRIDE Fusion
+      '';
+    };
 
   programs.bash = {
     interactiveShellInit = ''
@@ -99,9 +124,25 @@
   ];
 
   services.flatpak.enable = true;
+  services.flatpak.packages = [
+    # Cable isn't on Flathub, so install the bundle from its GitHub release
+    rec {
+      appId = "com.github.magillos.cable";
+      sha256 = "sha256-5j4dAkG2wZkZhy4pOkENAcT2jFUQ88MjtwTDSwj3/T8=";
+      bundle = "${pkgs.fetchurl {
+        url = "https://github.com/magillos/Cable/releases/download/0.10.14/Cable-0.10.14.flatpak";
+        inherit sha256;
+      }}";
+    }
+  ];
+
   services.blueman.enable = true;
 
   services.displayManager.ly.enable = true;
+  services.displayManager.autoLogin = {
+    enable = true;
+    user = "lumentae";
+  };
 
   security.rtkit.enable = true;
 

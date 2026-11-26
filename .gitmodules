@@ -1,0 +1,3 @@
+[submodule ".config/quickshell/DynamicGlacier"]
+	path = .config/quickshell/DynamicGlacier
+	url = https://github.com/mavxa/DynamicGlacier

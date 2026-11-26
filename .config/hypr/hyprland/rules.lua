@@ -91,3 +91,16 @@ hl.window_rule({
     move = {"monitor_w", "monitor_h"},
     size = {"monitor_w - 5", "monitor_h - 5"}
 })
+
+-- Neutron (Adobe apps under Wine): Windows-style dialogs (sign-in, errors, splash,
+-- preferences) float and centre instead of being tiled beside the main window.
+-- The main app window ("Adobe Premiere…", "Adobe After Effects…") stays tiled.
+hl.window_rule({
+    name  = "neutron-dialogs-float",
+    match = {
+        class         = "^neutron-.*$",
+        initial_title = "negative:^Adobe (Premiere|After Effects).*$",
+    },
+    float  = true,
+    center = true,
+})

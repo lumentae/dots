@@ -26,7 +26,7 @@ Scope {
 
             Volume {}
             HyprlandWorkspaces {}
-            Media {}
+            // Media {}  // replaced by Dynamic Glacier island
             Pill {
                 text: Clock.time;
                 color: "white";

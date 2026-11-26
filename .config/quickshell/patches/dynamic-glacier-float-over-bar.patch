@@ -1,0 +1,13 @@
+--- a/quickshell/modules/dynamicGlacier/DynamicGlacier.qml
++++ b/quickshell/modules/dynamicGlacier/DynamicGlacier.qml
+@@ -1945,8 +1945,8 @@
+ 
+         screen: root.focusedScreen()
+         color: "transparent"
+-        exclusiveZone: root.reservedZone
+-        exclusionMode: ExclusionMode.Normal
++        // exclusiveZone: root.reservedZone  // local: setting it forces ExclusionMode.Normal
++        exclusionMode: ExclusionMode.Ignore // local: float over the existing bar instead of reserving space below it
+         // Tall enough for the tallest expanded panel so the morph never clips.
+         // The surface is transparent and input is limited to `mask`, so the extra
+         // room costs nothing.

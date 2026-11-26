@@ -43,6 +43,11 @@
         hidePodcasts
         shuffle
         spicy-lyrics
+        {
+          # Imaged Folders v2: local build of the maintained imaged-folders fork
+          src = ./spicetify;
+          name = "imaged-folders.js";
+        }
       ];
     };
 
@@ -64,10 +69,9 @@
   home.packages = with pkgs; [
     bibata-cursors
     cascadia-code
-    (code-cursor.override {
-      commandLineArgs = "--ozone-platform=wayland --disable-features=WaylandFractionalScaleV1 --classic";
-    })
-    chatgpt
+    (code-cursor.override { commandLineArgs = "--ozone-platform=wayland --disable-features=WaylandFractionalScaleV1 --classic"; })
+    claude-code
+    (callPackage ../../pkgs/claude-desktop/package.nix { })
     cliphist
     eza
     easyeffects
@@ -101,11 +105,21 @@
     python3
     awww
     matugen
+    pavucontrol
+    alsa-utils
+    nodejs
+    ghidra-bin
+    openjdk25
+    moonlight-qt
+    gamescope
+    qbittorrent
+    ffmpeg
   ];
 
   fonts.fontconfig.enable = true;
 
   home.pointerCursor = {
+    enable = true;
     name = "Bibata-Modern-Classic";
     size = 22;
     package = pkgs.bibata-cursors;
