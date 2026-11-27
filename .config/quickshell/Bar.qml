@@ -58,8 +58,23 @@ Scope {
 
             // While hidden only a thin strip at the top edge takes input, so the
             // windows below stay clickable
+            // Only the top edge strip and the visible islands take input, so the
+            // gaps between islands click through to the windows underneath
             mask: Region {
-                item: bar.revealed ? hitArea : edgeStrip
+                item: edgeStrip
+
+                Region {
+                    item: bar.revealed ? wsHit : null
+                    radius: Resources.barHeight / 2
+                }
+                Region {
+                    item: bar.revealed && trayIsland.visible ? trayHit : null
+                    radius: Resources.barHeight / 2
+                }
+                Region {
+                    item: bar.revealed ? clockHit : null
+                    radius: Resources.barHeight / 2
+                }
             }
 
             // Show the bar briefly when this monitor switches workspace
@@ -108,6 +123,12 @@ Scope {
                     height: 2
                 }
 
+                // Input areas for the islands at their resting position, so the
+                // mask doesn't slide with the reveal animation and miss the cursor
+                IslandHit { id: wsHit; island: wsIsland; origin: content; y: bar.gap }
+                IslandHit { id: trayHit; island: trayIsland; origin: content; y: bar.gap }
+                IslandHit { id: clockHit; island: clockIsland; origin: content; y: bar.gap }
+
                 Item {
                     id: content
                     anchors {
@@ -129,6 +150,7 @@ Scope {
                     }
 
                     HyprlandWorkspaces {
+                        id: wsIsland
                         anchors.left: parent.left
                         anchors.verticalCenter: parent.verticalCenter
                     }
@@ -141,12 +163,14 @@ Scope {
                         spacing: 8
 
                         BarIsland {
+                            id: trayIsland
                             visible: tray.hasItems
                             padding: 4
                             Tray { id: tray }
                         }
 
                         BarIsland {
+                            id: clockIsland
                             padding: 14
                             spacing: 10
 
