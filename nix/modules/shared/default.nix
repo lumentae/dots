@@ -134,6 +134,7 @@
         inherit sha256;
       }}";
     }
+    "re.fossplant.songrec"
   ];
 
   services.blueman.enable = true;
