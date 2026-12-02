@@ -22,3 +22,10 @@ post_hook = "kitty +kitten themes --reload-in=all Matugen"
 input_path = '~/.config/matugen/templates/cava-colors.ini'
 output_path = '~/.config/cava/themes/matugen'
 post_hook = 'pkill -USR1 cava'
+
+# Qt/KDE apps (Dolphin etc.): colours, Darkly style and fonts. The signal
+# makes running KDE apps repaint with the new palette.
+[templates.kdeglobals]
+input_path = '~/.config/matugen/templates/kde/kdeglobals'
+output_path = '~/.config/kdeglobals'
+post_hook = 'dbus-send --session --type=signal /KGlobalSettings org.kde.KGlobalSettings.notifyChange int32:0 int32:0'
