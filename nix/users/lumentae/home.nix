@@ -79,6 +79,7 @@
     claude-code
     (callPackage ../../pkgs/claude-desktop/package.nix { })
     (callPackage ../../pkgs/sf-pro/package.nix { })
+    cava
     cliphist
     eza
     easyeffects
