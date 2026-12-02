@@ -199,6 +199,15 @@ stdenv.mkDerivation (finalAttrs: {
     # Use claude-code from nixpkgs instead of downloading it, also disables its auto-updater
     replaceInApp 'this.localBinaryPath=null,' 'this.localBinaryPath="${lib.getExe claude-code}",'
 
+    # The app replaces PATH with a fixed list of root-owned system dirs at
+    # startup. On NixOS that drops the per-user profile, where home-manager
+    # puts apps like the browser, so xdg-open finds the browser's desktop
+    # file but can't run it and links do nothing. Add that dir (also root-owned
+    # and read-only) to the list.
+    replaceInApp \
+      '"/run/current-system/sw/bin","/run/current-system/profile/bin"]' \
+      '"/run/current-system/sw/bin","/run/current-system/profile/bin","/etc/profiles/per-user/"+require("node:os").userInfo().username+"/bin"]'
+
     # Use the uv wrapper below instead of one found in PATH or downloaded
     replaceInApp \
       '[UV Discovery] Searching for system UV installation...");' \
