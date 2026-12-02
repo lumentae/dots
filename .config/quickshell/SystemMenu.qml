@@ -23,9 +23,13 @@ Item {
     implicitWidth: Resources.barHeight - 8
     implicitHeight: Resources.barHeight - 8
 
+    // Focus this bar's monitor first, so windows the command opens (About This
+    // PC) appear on the screen whose menu was clicked
     function run(command) {
         popup.close();
-        Quickshell.execDetached(["sh", "-c", command]);
+        const monitor = root.QsWindow.window?.screen?.name ?? "";
+        const focus = monitor ? `hyprctl dispatch 'hl.dsp.focus({ monitor = "${monitor}" })' >/dev/null; ` : "";
+        Quickshell.execDetached(["sh", "-c", focus + command]);
     }
 
     Rectangle {

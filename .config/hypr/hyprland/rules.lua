@@ -121,5 +121,5 @@ hl.window_rule({
     match = { class = "^about-this-pc$" },
     float  = true,
     center = true,
-    size   = "1100 560",
+    size   = "1100 680",
 })
