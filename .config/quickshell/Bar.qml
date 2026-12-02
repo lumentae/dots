@@ -40,6 +40,7 @@ Scope {
                 || hideDelay.running
                 || peek.running
                 || tray.openMenus > 0
+                || audio.menuOpen
 
             screen: modelData
             anchors {
@@ -69,6 +70,10 @@ Scope {
                 }
                 Region {
                     item: bar.revealed && trayIsland.visible ? trayHit : null
+                    radius: Resources.barHeight / 2
+                }
+                Region {
+                    item: bar.revealed ? audioHit : null
                     radius: Resources.barHeight / 2
                 }
                 Region {
@@ -127,6 +132,7 @@ Scope {
                 // mask doesn't slide with the reveal animation and miss the cursor
                 IslandHit { id: wsHit; island: wsIsland; origin: content; y: bar.gap }
                 IslandHit { id: trayHit; island: trayIsland; origin: content; y: bar.gap }
+                IslandHit { id: audioHit; island: audioIsland; origin: content; y: bar.gap }
                 IslandHit { id: clockHit; island: clockIsland; origin: content; y: bar.gap }
 
                 Item {
@@ -167,6 +173,12 @@ Scope {
                             visible: tray.hasItems
                             padding: 4
                             Tray { id: tray }
+                        }
+
+                        BarIsland {
+                            id: audioIsland
+                            padding: 4
+                            Audio { id: audio }
                         }
 
                         BarIsland {
