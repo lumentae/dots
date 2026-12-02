@@ -161,6 +161,12 @@ Scope {
                         anchors.verticalCenter: parent.verticalCenter
                     }
 
+                    CavaIsland {
+                        anchors.left: wsIsland.right
+                        anchors.leftMargin: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                    }
+
                     // Media {}  // replaced by Dynamic Glacier island
 
                     RowLayout {

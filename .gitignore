@@ -1,2 +1,5 @@
 **/.idea/
 .config/hypr/wallpaper
+
+# cava recreates its example shaders on every start
+.config/cava/shaders/
