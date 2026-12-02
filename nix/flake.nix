@@ -14,6 +14,7 @@
     };
     spicetify-nix.url = "github:Gerg-L/spicetify-nix";
     nix-flatpak.url = "github:gmodena/nix-flatpak/?ref=latest";
+    nixcord.url = "github:4evy/nixcord";
   };
   outputs =
     {

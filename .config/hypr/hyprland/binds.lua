@@ -64,7 +64,11 @@ hl.bind("XF86AudioPrev",  hl.dsp.exec_cmd("playerctl previous & qs ipc call medi
 
 -- Custom
 hl.bind(mainMod .. " + L", hl.dsp.exec_cmd("hyprlock"))
-hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("hyprshot -m region -z"))
+-- Region screenshot: freezes the screen while you select, copies it and saves
+-- it to XDG_SCREENSHOTS_DIR (env.lua); the notification can open the folder
+hl.bind(mainMod .. " + SHIFT + S", hl.dsp.exec_cmd("grimblast --notify --freeze --openparentdir copysave area"))
+-- Whole monitor under the cursor
+hl.bind("Print", hl.dsp.exec_cmd("grimblast --notify --openparentdir copysave output"))
 hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("hyprpicker"))
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("hypruler"))
 hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("monitors-power toggle"), { locked = true })

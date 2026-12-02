@@ -11,7 +11,13 @@
   imports = [
     inputs.zen-browser.homeModules.twilight
     inputs.spicetify-nix.homeManagerModules.default
+    inputs.nixcord.homeModules.nixcord
   ];
+
+  programs.nixcord = {
+    enable = true;
+    discord.equicord.enable = true;
+  };
 
   programs.zen-browser = {
     enable = true;
@@ -76,11 +82,9 @@
     cliphist
     eza
     easyeffects
-    equicord
-    discord
     fastfetch
     hyprpicker
-    hyprshot
+    grimblast
     hyprlock
     kitty
     iperf
@@ -116,6 +120,11 @@
     qbittorrent
     ffmpeg
   ];
+
+  # Loaded by .config/hypr/hyprland/plugins.lua; a fixed path so the Lua
+  # config doesn't need the store path
+  xdg.dataFile."hyprland/plugins/libno-suspend.so".source =
+    "${pkgs.callPackage ../../pkgs/hyprland-no-suspend/package.nix { }}/lib/libno-suspend.so";
 
   fonts.fontconfig.enable = true;
 
