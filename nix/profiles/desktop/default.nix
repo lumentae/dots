@@ -1,4 +1,4 @@
-{ config, pkgs, ... }:
+{ config, pkgs, lib, ... }:
 
 {
   boot.kernelParams = [
@@ -24,6 +24,25 @@
     remotePlay.openFirewall = true;
     dedicatedServer.openFirewall = true;
     localNetworkGameTransfers.openFirewall = true;
+  };
+
+  programs.obs-studio = {
+    enable = true;
+
+    # optional Nvidia hardware acceleration
+    package = (
+      pkgs.obs-studio.override {
+        cudaSupport = true;
+      }
+    );
+
+    plugins = with pkgs.obs-studio-plugins; [
+      wlrobs
+      obs-backgroundremoval
+      obs-pipewire-audio-capture
+      obs-gstreamer
+      obs-vkcapture
+    ];
   };
 
   environment.systemPackages = with pkgs; [
@@ -60,7 +79,7 @@
     in [ "${automount_opts},credentials=/etc/smb-secrets" ];
   };
 
-  home-manager.users.lumentae = {
+  home-manager.users.lumentae = { lib, ... }: {
     dconf.settings."org/gnome/desktop/interface".color-scheme = "prefer-dark";
     gtk = {
       enable = true;
@@ -77,19 +96,80 @@
       };
     };
 
-    xdg.configFile."kdeglobals".source = pkgs.runCommand "kdeglobals-dark" { } ''
-      {
-        echo '[KDE]'
-        echo 'ColorScheme=BreezeDark'
-        echo
-        cat ${pkgs.kdePackages.breeze}/share/color-schemes/BreezeDark.colors
-      } > $out
+    # Dolphin and other Qt/KDE apps, styled after end-4/dots-hyprland: Darkly
+    # widgets, a Material You colour scheme and SF Pro. matugen rewrites
+    # ~/.config/kdeglobals from templates/kde/kdeglobals on every wallpaper
+    # change, so it stays a plain file; this only seeds it on a fresh setup.
+    home.activation.kdeglobals = lib.hm.dag.entryAfter [ "linkGeneration" ] ''
+      f="$HOME/.config/kdeglobals"
+      template="$HOME/.config/matugen/templates/kde/kdeglobals"
+      if { [ ! -e "$f" ] || [ -L "$f" ]; } && [ -e "$template" ]; then
+        tmp=$(mktemp -d)
+        printf '[config]\nversion_check = false\n[templates.k]\ninput_path = "%s"\noutput_path = "%s"\n' \
+          "$template" "$tmp/kdeglobals" > "$tmp/cfg.toml"
+        if ${pkgs.matugen}/bin/matugen -c "$tmp/cfg.toml" color hex '#cdb9fb' -t scheme-tonal-spot >/dev/null; then
+          run rm -f "$f"
+          run install -m644 "$tmp/kdeglobals" "$f"
+        fi
+        rm -rf "$tmp"
+      fi
     '';
+
+    # end-4's dolphinrc keys. Dolphin keeps writing window state to this file,
+    # so the keys are set in place instead of linking a read-only copy.
+    home.activation.dolphinrc = lib.hm.dag.entryAfter [ "writeBoundary" ] (
+      let
+        set = group: key: value:
+          "run ${pkgs.kdePackages.kconfig}/bin/kwriteconfig6 --file dolphinrc --group ${lib.escapeShellArg group} --key ${lib.escapeShellArg key} ${lib.escapeShellArg value}";
+      in
+      lib.concatStringsSep "\n" [
+        (set "General" "GlobalViewProps" "false")
+        (set "General" "ShowFullPath" "true")
+        (set "General" "ShowStatusBar" "FullWidth")
+        (set "DetailsMode" "PreviewSize" "32")
+        (set "MainWindow" "MenuBar" "Disabled")
+        (set "KFileDialog Settings" "Places Icons Auto-resize" "false")
+        (set "KFileDialog Settings" "Places Icons Static Size" "22")
+        (set "PreviewSettings" "Plugins" (lib.concatStringsSep "," [
+          "ffmpegthumbs" "appimagethumbnail" "audiothumbnail" "avif" "blenderthumbnail"
+          "comicbookthumbnail" "cursorthumbnail" "djvuthumbnail" "ebookthumbnail"
+          "exrthumbnail" "directorythumbnail" "fontthumbnail" "heif" "imagethumbnail"
+          "jpegthumbnail" "jxl" "kraorathumbnail" "windowsexethumbnail"
+          "windowsimagethumbnail" "mobithumbnail" "opendocumentthumbnail" "gsthumbnail"
+          "rawthumbnail" "svgthumbnail"
+        ]))
+      ]
+    );
+
+    # "Open Kitty here" in Dolphin's right-click menu, on folders and on the
+    # empty space of the current folder. KIO only loads executable service menus.
+    xdg.dataFile."kio/servicemenus/kitty-open-here.desktop" = {
+      executable = true;
+      text = ''
+        [Desktop Entry]
+        Type=Service
+        MimeType=inode/directory;
+        X-KDE-ServiceTypes=KonqPopupMenu/Plugin
+        X-KDE-Protocols=file
+        X-KDE-Priority=TopLevel
+        Actions=openKittyHere;
+
+        [Desktop Action openKittyHere]
+        Name=Open Kitty here
+        Icon=kitty
+        Exec=${pkgs.kitty}/bin/kitty --directory %f
+      '';
+    };
 
     home.packages = with pkgs; [
       jetbrains.clion
       jetbrains.idea
       mangohud
+      # Dolphin look and thumbnails (see the activation steps above)
+      darkly
+      kdePackages.ffmpegthumbs
+      kdePackages.kdegraphics-thumbnailers
+      kdePackages.kimageformats
     ];
   };
 
