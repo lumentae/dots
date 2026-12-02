@@ -41,6 +41,7 @@ Scope {
                 || peek.running
                 || tray.openMenus > 0
                 || audio.menuOpen
+                || systemMenu.menuOpen
 
             screen: modelData
             anchors {
@@ -64,6 +65,10 @@ Scope {
             mask: Region {
                 item: edgeStrip
 
+                Region {
+                    item: bar.revealed ? systemHit : null
+                    radius: Resources.barHeight / 2
+                }
                 Region {
                     item: bar.revealed ? wsHit : null
                     radius: Resources.barHeight / 2
@@ -130,6 +135,7 @@ Scope {
 
                 // Input areas for the islands at their resting position, so the
                 // mask doesn't slide with the reveal animation and miss the cursor
+                IslandHit { id: systemHit; island: systemIsland; origin: content; y: bar.gap }
                 IslandHit { id: wsHit; island: wsIsland; origin: content; y: bar.gap }
                 IslandHit { id: trayHit; island: trayIsland; origin: content; y: bar.gap }
                 IslandHit { id: audioHit; island: audioIsland; origin: content; y: bar.gap }
@@ -155,9 +161,18 @@ Scope {
                         NumberAnimation { duration: 200; easing.type: Easing.OutCubic }
                     }
 
+                    BarIsland {
+                        id: systemIsland
+                        anchors.left: parent.left
+                        anchors.verticalCenter: parent.verticalCenter
+                        padding: 4
+                        SystemMenu { id: systemMenu }
+                    }
+
                     HyprlandWorkspaces {
                         id: wsIsland
-                        anchors.left: parent.left
+                        anchors.left: systemIsland.right
+                        anchors.leftMargin: 8
                         anchors.verticalCenter: parent.verticalCenter
                     }
 

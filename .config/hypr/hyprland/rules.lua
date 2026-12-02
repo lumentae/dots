@@ -113,3 +113,13 @@ hl.window_rule({
     float  = true,
     center = true,
 })
+
+-- "About This PC" from the bar's NixOS menu: fastfetch in a centred floating
+-- kitty, closed by any key
+hl.window_rule({
+    name  = "about-this-pc",
+    match = { class = "^about-this-pc$" },
+    float  = true,
+    center = true,
+    size   = "1100 560",
+})
