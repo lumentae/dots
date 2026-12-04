@@ -135,6 +135,8 @@
       }}";
     }
     "re.fossplant.songrec"
+    # Bambu Lab's own build; newer than nixpkgs and not compiled locally
+    "com.bambulab.BambuStudio"
   ];
 
   services.blueman.enable = true;
