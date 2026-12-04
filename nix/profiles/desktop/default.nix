@@ -26,6 +26,30 @@
     localNetworkGameTransfers.openFirewall = true;
   };
 
+  # Wireless PC VR streaming to a standalone headset (Quest, Pico, ...).
+  # Virtual Desktop has no Linux streamer, so WiVRn takes its place: install
+  # the WiVRn app on the headset and pick this PC from its server list.
+  # Its package bundles xrizer/OpenComposite, so SteamVR (OpenVR) games run on
+  # WiVRn's OpenXR runtime without SteamVR itself.
+  services.wivrn = {
+    enable = true;
+    openFirewall = true;
+    autoStart = true;
+    highPriority = true;
+    # NVENC hardware encoding on the RTX 4060
+    package = pkgs.wivrn.override { cudaSupport = true; };
+    steam = {
+      package = config.programs.steam.package;
+      importOXRRuntimes = true;
+    };
+    # Desktop in VR: WiVRn launches WayVR (WlxOverlay-S) when the headset
+    # connects, showing the Hyprland monitors, a keyboard and a dashboard
+    config = {
+      enable = true;
+      json.application = [ pkgs.wayvr ];
+    };
+  };
+
   programs.obs-studio = {
     enable = true;
 
@@ -52,7 +76,7 @@
     ethtool
   ];
 
-  networking.firewall.allowedTCPPorts = [ 51325 51326 ];
+  networking.firewall.allowedTCPPorts = [ 51325 51326 8000 ];
   networking.firewall.allowedUDPPorts = [ 51320 51324 51325 51326 51327 51328 51329 51330 51331 ];
 
   virtualisation.docker.enable = true;
@@ -162,7 +186,6 @@
     };
 
     home.packages = with pkgs; [
-      jetbrains.clion
       jetbrains.idea
       mangohud
       # Dolphin look and thumbnails (see the activation steps above)
