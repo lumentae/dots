@@ -1,5 +1,10 @@
 { config, pkgs, inputs, ... }:
 
+let
+  hyprcapture = pkgs.callPackage "${inputs.hyprcapture}/nix/package.nix" {
+    src = inputs.hyprcapture;
+  };
+in
 {
   nixpkgs.config.allowUnfree = true;
 
@@ -73,6 +78,7 @@
   programs.home-manager.enable = true;
 
   home.packages = with pkgs; [
+    hyprcapture # hyprcapture-shot for scripts
     bibata-cursors
     cascadia-code
     (code-cursor.override { commandLineArgs = "--ozone-platform=wayland --disable-features=WaylandFractionalScaleV1 --classic"; })
@@ -85,7 +91,6 @@
     easyeffects
     fastfetch
     hyprpicker
-    grimblast
     hyprlock
     kitty
     iperf
@@ -120,7 +125,14 @@
     gamescope
     qbittorrent
     ffmpeg
+    yt-dlp
   ];
+
+  # Loaded by .config/hypr/hyprland/plugins.lua. HyprCapture (screenshots,
+  # see binds.lua) is built from its own nix/package.nix but against this
+  # Hyprland, so the two always match.
+  xdg.dataFile."hyprland/plugins/libhyprcapture.so".source =
+    "${hyprcapture}/lib/libhyprcapture.so";
 
   # Loaded by .config/hypr/hyprland/plugins.lua; a fixed path so the Lua
   # config doesn't need the store path
