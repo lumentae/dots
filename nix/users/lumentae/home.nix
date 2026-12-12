@@ -4,6 +4,19 @@ let
   hyprcapture = pkgs.callPackage "${inputs.hyprcapture}/nix/package.nix" {
     src = inputs.hyprcapture;
   };
+
+  ghidra = pkgs.symlinkJoin {
+    name = "ghidra-bin-${pkgs.ghidra-bin.version}";
+    paths = [ pkgs.ghidra-bin ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      for f in ghidra ghidra-analyzeHeadless; do
+        rm "$out/bin/$f"
+        makeWrapper "${pkgs.ghidra-bin}/bin/$f" "$out/bin/$f" \
+          --set GHIDRA_MCP_ALLOW_SCRIPTS 1
+      done
+    '';
+  };
 in
 {
   nixpkgs.config.allowUnfree = true;
@@ -125,7 +138,7 @@ in
     pavucontrol
     alsa-utils
     nodejs
-    ghidra-bin
+    ghidra # ghidra-bin with GHIDRA_MCP_ALLOW_SCRIPTS=1, see the let block
     openjdk25
     moonlight-qt
     gamescope
