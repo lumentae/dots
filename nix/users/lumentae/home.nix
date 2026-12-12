@@ -50,6 +50,12 @@ in
     in
     {
       enable = true;
+      spotifyPackage = pkgs.spotify.overrideAttrs (old: {
+        postFixup = (old.postFixup or "") + ''
+          wrapProgramShell $out/share/spotify/spotify \
+            --add-flags "--disable-accelerated-video-decode"
+        '';
+      });
       enabledExtensions = with spicePkgs.extensions; [
         hidePodcasts
         shuffle
