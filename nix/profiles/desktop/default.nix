@@ -87,6 +87,7 @@
     ntfs3g
     acl
     ethtool
+    lm_sensors
   ];
 
   networking.firewall.allowedTCPPorts = [ 51325 51326 8000 ];
