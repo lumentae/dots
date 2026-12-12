@@ -152,6 +152,10 @@
       fi
     '';
 
+    home.activation.kded5rc = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+      run ${pkgs.kdePackages.kconfig}/bin/kwriteconfig6 --file kded5rc --group Module-gtkconfig --key autoload false
+    '';
+
     # end-4's dolphinrc keys. Dolphin keeps writing window state to this file,
     # so the keys are set in place instead of linking a read-only copy.
     home.activation.dolphinrc = lib.hm.dag.entryAfter [ "writeBoundary" ] (
