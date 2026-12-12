@@ -124,6 +124,26 @@
   ];
 
   services.flatpak.enable = true;
+
+  systemd.services.flatpak-nvidia-gl = {
+    description = "Install Flatpak's NVIDIA GL extension for the running driver";
+    wantedBy = [ "multi-user.target" ];
+    wants = [ "network-online.target" ];
+    after = [ "network-online.target" ];
+    path = [ pkgs.flatpak ];
+    restartIfChanged = false;
+    serviceConfig.Type = "oneshot";
+    script = ''
+      [ -r /sys/module/nvidia/version ] || exit 0
+      ext="org.freedesktop.Platform.GL.nvidia-$(tr . - < /sys/module/nvidia/version)"
+      if flatpak info --system "$ext" >/dev/null 2>&1; then
+        echo "$ext already installed"
+      else
+        flatpak install --system --noninteractive -y flathub "$ext"
+      fi
+    '';
+  };
+
   services.flatpak.packages = [
     # Cable isn't on Flathub, so install the bundle from its GitHub release
     rec {
