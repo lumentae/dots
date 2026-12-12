@@ -32,8 +32,11 @@ Scope {
             required property var modelData
             readonly property HyprlandMonitor hyprMonitor: Hyprland.monitorFor(modelData)
             readonly property int gap: 6
-            // Stay open on an empty workspace, where there's nothing to cover
+            property string specialName: ""
+            readonly property HyprlandWorkspace specialWorkspace: specialName === "" ? null
+                : Hyprland.workspaces.values.find(w => w.name === specialName) ?? null
             readonly property bool workspaceEmpty: (hyprMonitor?.activeWorkspace?.toplevels?.values?.length ?? 0) === 0
+                && (specialWorkspace?.toplevels?.values?.length ?? 0) === 0
             readonly property bool revealed: root.pinned
                 || workspaceEmpty
                 || hover.hovered
@@ -86,6 +89,27 @@ Scope {
                     radius: Resources.barHeight / 2
                 }
             }
+
+            Connections {
+                target: Hyprland
+                function onRawEvent(event) {
+                    if (event.name !== "activespecial")
+                        return;
+                    const data = event.data;
+                    const comma = data.lastIndexOf(",");
+                    if (data.slice(comma + 1) === bar.modelData.name)
+                        bar.specialName = data.slice(0, comma);
+                }
+            }
+
+            // Pick up a scratchpad that was already open when the bar started
+            Connections {
+                target: bar.hyprMonitor
+                function onLastIpcObjectChanged() {
+                    bar.specialName = bar.hyprMonitor.lastIpcObject?.specialWorkspace?.name ?? "";
+                }
+            }
+            Component.onCompleted: Hyprland.refreshMonitors()
 
             // Show the bar briefly when this monitor switches workspace
             Connections {
