@@ -35,6 +35,7 @@ in
   programs.nixcord = {
     enable = true;
     discord.equicord.enable = true;
+    equicordConfig = builtins.fromJSON (builtins.readFile ./equicord-settings.json);
   };
 
   programs.zen-browser = {
@@ -145,6 +146,9 @@ in
     qbittorrent
     ffmpeg
     yt-dlp
+    bs-manager
+    ungoogled-chromium
+    pinta
   ];
 
   # Loaded by .config/hypr/hyprland/plugins.lua. HyprCapture (screenshots,
