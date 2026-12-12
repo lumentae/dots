@@ -25,6 +25,10 @@ FloatingWindow {
             text: "Set Spotlight Wallpaper"
             onClicked: spotlight_process.running = true
         }
+        Button {
+            text: "Set Konachan Wallpaper"
+            onClicked: konachan_process.running = true
+        }
     }
 
     Process {
@@ -36,6 +40,12 @@ FloatingWindow {
     Process {
         id: spotlight_process
         command: ["bash", "/home/lumentae/.config/quickshell/scripts/spotlight-wallpaper.sh"]
+        running: false
+    }
+
+    Process {
+        id: konachan_process
+        command: ["bash", "/home/lumentae/.config/quickshell/scripts/konachan-wallpaper.sh"]
         running: false
     }
 }
