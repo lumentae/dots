@@ -1,4 +1,4 @@
-{ config, pkgs, inputs, ... }:
+{ config, pkgs, lib, inputs, ... }:
 
 {
   imports = [
@@ -122,6 +122,41 @@
   services.udev.packages = with pkgs; [
     arduino
   ];
+
+  system.activationScripts.rebootNeeded = {
+    supportsDryActivation = false;
+    text = ''
+      changes=()
+      kernel_new=${config.boot.kernelPackages.kernel.modDirVersion}
+      kernel_loaded=$(${pkgs.coreutils}/bin/uname -r)
+      if [ "$kernel_loaded" != "$kernel_new" ]; then
+        changes+=("Kernel: $kernel_loaded -> $kernel_new")
+      fi
+    '' + lib.optionalString (lib.elem "nvidia" config.services.xserver.videoDrivers) ''
+      nvidia_new=${config.hardware.nvidia.package.version}
+      if [ -r /sys/module/nvidia/version ]; then
+        nvidia_loaded=$(cat /sys/module/nvidia/version)
+        if [ "$nvidia_loaded" != "$nvidia_new" ]; then
+          changes+=("NVIDIA driver: $nvidia_loaded -> $nvidia_new (apps started before rebooting run without the GPU)")
+        fi
+      fi
+    '' + ''
+      if [ ''${#changes[@]} -gt 0 ]; then
+        echo "Reboot needed:"
+        printf '  %s\n' "''${changes[@]}"
+        body=$(printf '%s\n' "''${changes[@]}")
+        for bus in /run/user/*/bus; do
+          [ -S "$bus" ] || continue
+          user=$(stat -c %U "$bus")
+          ${pkgs.coreutils}/bin/timeout 5 ${pkgs.util-linux}/bin/runuser -u "$user" -- \
+            env DBUS_SESSION_BUS_ADDRESS="unix:path=$bus" \
+            ${pkgs.libnotify}/bin/notify-send -u critical -a NixOS -i system-reboot \
+              "Reboot needed" "$body" \
+            || true
+        done
+      fi
+    '';
+  };
 
   services.flatpak.enable = true;
 
