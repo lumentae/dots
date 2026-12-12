@@ -6,7 +6,20 @@
     "nvidia.NVreg_PreserveVideoMemoryAllocations=1"
     "nvidia_drm.modeset=1"
   ];
-  boot.kernelModules = [ "ntsync" ];
+  boot.kernelModules = [ "ntsync" "it87" ];
+
+  boot.extraModulePackages = [
+    (config.boot.kernelPackages.it87.overrideAttrs (old: {
+      makeFlags = map
+        (f: if lib.hasPrefix "INSTALL_MOD_DIR=" f then "INSTALL_MOD_DIR=updates" else f)
+        old.makeFlags;
+    }))
+  ];
+  boot.extraModprobeConfig = ''
+    options it87 ignore_resource_conflict=1
+  '';
+
+  programs.coolercontrol.enable = true;
 
   services.xserver.videoDrivers = [ "nvidia" ];
 
