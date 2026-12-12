@@ -34,6 +34,9 @@
 
   programs.steam = {
     enable = true;
+    package = pkgs.steam.override {
+      extraEnv.PRESSURE_VESSEL_IMPORT_OPENXR_1_RUNTIMES = "1";
+    };
     remotePlay.openFirewall = true;
     dedicatedServer.openFirewall = true;
     localNetworkGameTransfers.openFirewall = true;
