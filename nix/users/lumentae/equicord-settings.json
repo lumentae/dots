@@ -465,6 +465,7 @@
       "allCallTimers": false,
       "enable": true,
       "format": "stopwatch",
+      "showInHoverCard": true,
       "showRoleColor": false,
       "showSeconds": false,
       "showWithoutHover": false,
@@ -1097,6 +1098,9 @@
     "fixSpotifyEmbeds": {
       "enable": true,
       "volume": 10
+    },
+    "flattenCopyServerInfo": {
+      "enable": false
     },
     "followVoiceUser": {
       "enable": false,
@@ -1759,6 +1763,7 @@
       "enable": false
     },
     "noReplyMention": {
+      "dmMentionToggle": true,
       "enable": false,
       "inverseShiftReply": false,
       "roleList": "1234567890123445,1234567890123445",
@@ -1817,6 +1822,10 @@
       "telegram": true,
       "tidal": true,
       "vrcx": true
+    },
+    "openInMpv": {
+      "enable": false,
+      "openOnClick": false
     },
     "orbolayBridge": {
       "enable": false,
@@ -2263,6 +2272,7 @@
       "showOnModal": true
     },
     "showHiddenChannels": {
+      "channelFilter": 0,
       "channelStyle": 0,
       "defaultAllowedUsersAndRolesDropdownState": true,
       "enable": true,
@@ -2884,6 +2894,9 @@
       "showNavigationButtons": true
     },
     "webPwa": {
+      "enable": false
+    },
+    "webRichPresence": {
       "enable": false
     },
     "webScreenShare": {
