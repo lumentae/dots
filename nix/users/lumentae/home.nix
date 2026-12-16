@@ -147,7 +147,6 @@ in
     ffmpeg
     yt-dlp
     bs-manager
-    ungoogled-chromium
     pinta
   ];
 
