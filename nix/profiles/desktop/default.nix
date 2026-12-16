@@ -23,6 +23,9 @@
   programs.coolercontrol.enable = true;
 
   services.xserver.videoDrivers = [ "nvidia" ];
+  services.udev.extraRules = ''
+    SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{bDeviceClass}!="09", GROUP="kvm", MODE="0660", TAG+="uaccess"
+  '';
 
   hardware.nvidia = {
     modesetting.enable = true;
