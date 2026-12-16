@@ -15,6 +15,8 @@
 # Sharing (off by default) and update checks are Ardia settings it rewrites
 # itself, so they stay in the app: Settings > General.
 # ardia.dev still opens in other browsers, just not inside Ardia.
+#
+# It also gives Ardia's UI the fonts it was designed for (see uiFonts).
 let
   port = 18080;
   proxy = "http://127.0.0.1:${toString port}";
@@ -27,6 +29,27 @@ let
     --no-proxy-server
     '--host-resolver-rules=MAP ardia.dev ~NOTFOUND, MAP *.ardia.dev ~NOTFOUND'
   '';
+
+  # Ardia's UI (GPUI, Zed's toolkit) asks for the macOS fonts ".SystemUIFont"
+  # and "Menlo" and matches family names literally, ignoring fontconfig.
+  # ".SystemUIFont" resolves to the first of Helvetica, Ubuntu, Adwaita Sans,
+  # Cantarell, Noto Sans, ... that exists, so SF Pro Text goes in as
+  # "Adwaita Sans" (unlike Helvetica, a name websites rarely ask for) and
+  # Cascadia Mono as "Menlo". Only in Ardia's private font folder.
+  sfPro = pkgs.callPackage ../../../pkgs/sf-pro/package.nix { };
+  uiFonts = pkgs.runCommand "ardia-ui-fonts"
+    { nativeBuildInputs = [ (pkgs.python3.withPackages (ps: [ ps.fonttools ])) ]; }
+    ''
+      mkdir -p $out
+      for w in Light Regular Medium Semibold Bold; do
+        python3 ${./rename-font.py} \
+          ${sfPro}/share/fonts/opentype/SF-Pro-Text-$w.otf $out/AdwaitaSans-$w.otf "Adwaita Sans"
+      done
+      for w in Regular Bold; do
+        python3 ${./rename-font.py} \
+          ${pkgs.cascadia-code}/share/fonts/opentype/CascadiaMono-$w.otf $out/Menlo-$w.otf Menlo
+      done
+    '';
 in
 {
   systemd.user.services.ardia-blocker = {
@@ -46,8 +69,11 @@ in
 
   # Files read inside the sandbox must be real copies: home.file would make
   # them links into /nix/store, which the sandbox can't see.
+  # $XDG_DATA_HOME/fonts in the sandbox is ${appDir}/data/fonts.
   home.activation.ardiaSandboxFiles = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
     run install -D -m644 ${flags} "$HOME/${appDir}/config/ardia-flags.conf"
+    run rm -rf "$HOME/${appDir}/data/fonts/ardia-ui"
+    run install -D -m644 -t "$HOME/${appDir}/data/fonts/ardia-ui" ${uiFonts}/*
   '';
 
   # Same file `flatpak override --user` writes; managed here, so change it here
