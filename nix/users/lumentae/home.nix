@@ -96,6 +96,25 @@ in
     };
   };
 
+  # Without user-dirs.dirs, Flatpak's xdg-download permission resolves to
+  # nothing, so sandboxed apps (Ardia) have no Downloads folder to save to.
+  # Only folders that exist; the rest stay unset rather than get created.
+  xdg.userDirs = {
+    enable = true;
+    createDirectories = false;
+    setSessionVariables = false;
+    desktop = "${config.home.homeDirectory}/Desktop";
+    documents = "${config.home.homeDirectory}/Documents";
+    download = "${config.home.homeDirectory}/Downloads";
+    music = "${config.home.homeDirectory}/Music";
+    pictures = "${config.home.homeDirectory}/Pictures";
+    publicShare = null;
+    templates = null;
+    videos = null;
+  };
+  # Written by hand first, so the fix applied before the next rebuild
+  xdg.configFile."user-dirs.dirs".force = true;
+
   programs.home-manager.enable = true;
 
   home.packages = with pkgs; [
