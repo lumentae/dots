@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ pkgs, lib, ... }:
 
 # Keeps the Ardia browser (dev.ardia.Ardia, installed as a user Flatpak from
 # its GitHub release bundle) from contacting ardia.dev.
@@ -19,6 +19,14 @@ let
   port = 18080;
   proxy = "http://127.0.0.1:${toString port}";
   noProxy = "localhost,127.0.0.1,::1";
+
+  appDir = ".var/app/dev.ardia.Ardia";
+
+  # Read by cobalt, the Flatpak launcher, with shell quoting, one flag per line
+  flags = pkgs.writeText "ardia-flags.conf" ''
+    --no-proxy-server
+    '--host-resolver-rules=MAP ardia.dev ~NOTFOUND, MAP *.ardia.dev ~NOTFOUND'
+  '';
 in
 {
   systemd.user.services.ardia-blocker = {
@@ -36,14 +44,11 @@ in
   xdg.configFile."systemd/user/ardia-blocker.service".force = true;
   xdg.configFile."systemd/user/default.target.wants/ardia-blocker.service".force = true;
 
-  # Read by cobalt, the Flatpak launcher, with shell quoting, one flag per line
-  home.file.".var/app/dev.ardia.Ardia/config/ardia-flags.conf" = {
-    force = true;
-    text = ''
-      --no-proxy-server
-      '--host-resolver-rules=MAP ardia.dev ~NOTFOUND, MAP *.ardia.dev ~NOTFOUND'
-    '';
-  };
+  # Files read inside the sandbox must be real copies: home.file would make
+  # them links into /nix/store, which the sandbox can't see.
+  home.activation.ardiaSandboxFiles = lib.hm.dag.entryAfter [ "writeBoundary" ] ''
+    run install -D -m644 ${flags} "$HOME/${appDir}/config/ardia-flags.conf"
+  '';
 
   # Same file `flatpak override --user` writes; managed here, so change it here
   xdg.dataFile."flatpak/overrides/dev.ardia.Ardia".force = true;
