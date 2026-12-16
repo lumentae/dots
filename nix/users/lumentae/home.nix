@@ -30,6 +30,7 @@ in
     inputs.zen-browser.homeModules.twilight
     inputs.spicetify-nix.homeManagerModules.default
     inputs.nixcord.homeModules.nixcord
+    ./ardia
   ];
 
   programs.nixcord = {

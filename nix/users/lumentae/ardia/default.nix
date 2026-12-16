@@ -1,0 +1,61 @@
+{ pkgs, ... }:
+
+# Keeps the Ardia browser (dev.ardia.Ardia, installed as a user Flatpak from
+# its GitHub release bundle) from contacting ardia.dev.
+#
+# Ardia talks to ardia.dev from two places:
+# - the Chromium engine (remote kill switches): ardia-flags.conf makes
+#   ardia.dev unresolvable there and keeps the engine off the proxy below;
+# - the Rust app layer (libardia_app.so), which posts a daily "opened today"
+#   ping to https://ardia.dev/otel/v1/logs even with sharing off. It resolves
+#   with glibc but honours *_PROXY, so the Flatpak override sends it through
+#   ardia-blocker, which refuses ardia.dev and tunnels every other host.
+#   With the proxy down, those requests fail rather than go out directly.
+#
+# Sharing (off by default) and update checks are Ardia settings it rewrites
+# itself, so they stay in the app: Settings > General.
+# ardia.dev still opens in other browsers, just not inside Ardia.
+let
+  port = 18080;
+  proxy = "http://127.0.0.1:${toString port}";
+  noProxy = "localhost,127.0.0.1,::1";
+in
+{
+  systemd.user.services.ardia-blocker = {
+    Unit.Description = "Local proxy that keeps Ardia from contacting ardia.dev";
+    Service = {
+      ExecStart = "${pkgs.python3}/bin/python3 -I ${./ardia-blocker.py}";
+      Environment = [ "ARDIA_BLOCKER_PORT=${toString port}" ];
+      Restart = "on-failure";
+      RestartSec = 2;
+    };
+    Install.WantedBy = [ "default.target" ];
+  };
+
+  # These paths were first set up by hand; force lets activation replace them
+  xdg.configFile."systemd/user/ardia-blocker.service".force = true;
+  xdg.configFile."systemd/user/default.target.wants/ardia-blocker.service".force = true;
+
+  # Read by cobalt, the Flatpak launcher, with shell quoting, one flag per line
+  home.file.".var/app/dev.ardia.Ardia/config/ardia-flags.conf" = {
+    force = true;
+    text = ''
+      --no-proxy-server
+      '--host-resolver-rules=MAP ardia.dev ~NOTFOUND, MAP *.ardia.dev ~NOTFOUND'
+    '';
+  };
+
+  # Same file `flatpak override --user` writes; managed here, so change it here
+  xdg.dataFile."flatpak/overrides/dev.ardia.Ardia".force = true;
+  xdg.dataFile."flatpak/overrides/dev.ardia.Ardia".text = ''
+    [Environment]
+    HTTPS_PROXY=${proxy}
+    HTTP_PROXY=${proxy}
+    ALL_PROXY=${proxy}
+    https_proxy=${proxy}
+    http_proxy=${proxy}
+    all_proxy=${proxy}
+    NO_PROXY=${noProxy}
+    no_proxy=${noProxy}
+  '';
+}
