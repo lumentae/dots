@@ -108,6 +108,12 @@
     glib
     gcc
     libxkbcommon
+    vulkan-loader
+    libGL
+    libdrm
+    wayland
+    libxkbcommon
+    xorg.libX11
   ];
 
   services.pipewire = {

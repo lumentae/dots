@@ -229,4 +229,10 @@
       "paradiseenhanced-s1.battleye.com"
     ];
   };
+
+  # Ensure Vulkan ICDs in /run/opengl-driver are always discoverable by non-Nix Vulkan loaders
+  environment.sessionVariables = {
+    PATH = [ "$HOME/.cargo/bin" ];
+    VK_ADD_DRIVER_FILES = "/run/opengl-driver/share/vulkan/icd.d/nvidia_icd.x86_64.json:/run/opengl-driver/share/vulkan/icd.d/radeon_icd.x86_64.json:/run/opengl-driver/share/vulkan/icd.d/intel_icd.x86_64.json";
+  };
 }
