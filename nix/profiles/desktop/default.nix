@@ -7,6 +7,7 @@
     "nvidia_drm.modeset=1"
   ];
   boot.kernelModules = [ "ntsync" "it87" ];
+  boot.kernel.sysctl."vm.max_map_count" = 1048576;
 
   boot.extraModulePackages = [
     (config.boot.kernelPackages.it87.overrideAttrs (old: {
